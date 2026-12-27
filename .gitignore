@@ -1,0 +1,70 @@
+# ============================
+# Never push these (judging round safe)
+# ============================
+
+# Secrets & local runtime config (template is .env.example)
+.env
+.env.local
+.env.*.local
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# Virtualenvs
+venv/
+.venv/
+env/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+*.lnk
+
+# Databases (dev + per-test throwaway DBs)
+*.db
+*.sqlite
+*.sqlite3
+tomato.db
+test_*.tomato.db
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.coverage.*
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Alembic caches
+alembic/**/__pycache__/
+
+# Simulator / local artifacts
+*.log
+simulate.out
+
+# Bundled / built output
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# ============================
+# Kept and pushed intentionally
+# ============================
+# .env.example   — template with no real secrets
+# alembic/       — migrations (schema source of truth)
+# scripts/       — load simulator
+# tests/         — pytest suite
+# app/           — source
+# Dockerfile, docker-compose.yml, requirements.txt
