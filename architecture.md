@@ -25,7 +25,7 @@ flowchart TD
         EVAL[eval: actors]
         RATE[rate-limit middleware 120/min]
         CORS[CORS middleware]
-        ERR[error handler {error,message,detail}]
+        ERR["error handler {error,message,detail}"]
     end
 
     subgraph Services["app/services"]
@@ -51,7 +51,7 @@ flowchart TD
         GEO[GEO riders:pos nearest rider]
         QUEUE[LIST dispatch:queue]
         IDEMP[STR idempotency keys]
-        SEEN[STR rider:<id>:seen TTL 60s]
+        SEEN["STR rider:<id>:seen TTL 60s"]
         PUBSUB[CHANNEL order:tracking:*:*]
     end
 
@@ -86,15 +86,15 @@ flowchart LR
     subgraph Dev["Local dev (single host)"]
         DEV_API[uvicorn app.main:app :8000]
         DEV_WORKER[python app/worker/dispatch_worker.py]
-        DEV_DB[(SQLite tomato.db)]
+        DEV_DB[SQLite tomato.db]
         DEV_REDIS[Redis localhost:6379 optional]
     end
 
     subgraph Docker["docker compose (prod-ish)"]
         PG[postgres:15-alpine :5432]
         REDIS[redis:7-alpine :6379]
-        APP[app container :8000\nalembic upgrade head + uvicorn]
-        WRK[worker container\napp/worker/dispatch_worker.py]
+        APP["app container :8000\nalembic upgrade head + uvicorn"]
+        WRK["worker container\napp/worker/dispatch_worker.py"]
     end
 
     subgraph Cloud["Render free tier (single container)"]
@@ -238,7 +238,7 @@ stateDiagram-v2
 flowchart TD
     A[POST /api/orders Idempotency-Key] --> B{idempotency key in Redis?}
     B -->|yes| C[return stored response, no duplicate]
-    B -->|no| D[insert Order PLACED + history row]
+    B -->|no| D["insert Order PLACED + history row"]
     D --> E{IntegrityError on idempotency_key?}
     E -->|yes| F[return order another request won]
     E -->|no| G[store key→response in Redis TTL 24h]
@@ -257,10 +257,10 @@ flowchart TD
     C -->|yes| D[existing pending offer for order?]
     D -->|yes| A
     D -->|no| E[nearest rider: GEORADIUS then DB haversine fallback]
-    E --> F[conditional UPDATE current_load+1 WHERE < capacity]
+    E --> F["conditional UPDATE current_load+1 WHERE < capacity"]
     F --> G{slot claimed?}
     G -->|no| E[next rider]
-    G -->|yes| H[INSERT pending offer expires_at=now+30s]
+    G -->|yes| H["INSERT pending offer expires_at=now+30s"]
     H --> I[COMMIT]
     I --> A
     H --> J[optional batch: 2nd nearby READY paid order]
@@ -286,8 +286,8 @@ flowchart TD
     K -->|no| L[409 payment required]
     K -->|yes| M{order.status PLACED or READY?}
     M -->|no| N[409 not open for dispatch]
-    M -->|yes| O[offer.status=accepted; order.rider_id=rider; status ACCEPTED if PLACED]
-    O --> P[COMMIT + broadcast rider_assigned]
+    M -->|yes| O["offer.status=accepted; order.rider_id=rider; status ACCEPTED if PLACED"]
+    O --> P["COMMIT + broadcast rider_assigned"]
     O --> Q[200 accepted]
     style J fill:#ffcdd2
     style L fill:#ffcdd2
@@ -300,16 +300,16 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[POST /payments/webhook raw body] --> B[parse X-Signature t,v1]
-    B --> C{|now - t| > 300s?}
+    B --> C{now - t > 300s?}
     C -->|yes| D[401 replay]
-    C -->|no| E[HMAC-SHA256(secret, t.+raw)]
+    C -->|no| E["HMAC-SHA256(secret, t.+raw)"]
     E --> F{compare_digest == v1?}
     F -->|no| G[401 forgery]
     F -->|yes| H[provider_event_id unique?]
     H -->|already| I[200 already processed]
     H -->|yes| J[INSERT payment_event]
     J --> K{type == payment.succeeded?}
-    K -->|yes| L[order.paid=true; enqueue dispatch if READY]
+    K -->|yes| L["order.paid=true; enqueue dispatch if READY"]
     K -->|no| M[commit]
     L --> N[200 ok]
     M --> N
@@ -342,11 +342,11 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    A[POST /riders/:id/location JWT+ownership] --> B[insert rider_locations row]
+    A["POST /riders/:id/location JWT+ownership"] --> B[insert rider_locations row]
     B --> C[GEOADD riders:pos lng lat rider_id]
-    C --> D[SET rider:<id>:seen TTL 60s]
-    D --> E[update rider lat/lng/last_seen status=online]
-    E --> F[broadcast rider_location + ETA to rider's active orders]
+    C --> D["SET rider:<id>:seen TTL 60s"]
+    D --> E["update rider lat/lng/last_seen status=online"]
+    E --> F["broadcast rider_location + ETA to rider's active orders"]
     F --> G[200 ok]
 ```
 

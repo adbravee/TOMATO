@@ -225,7 +225,7 @@ def test_e2e_dispatch_and_delivery():
     # Rider accepts
     r = client.get(f"/api/riders/{rider_id}/offers", headers=auth_header(dt))
     assert r.status_code == 200, r.text
-    offers = r.json()
+    offers = r.json()["offers"]
     assert len(offers) == 1, f"expected 1 offer, got {offers}"
     offer_id = offers[0]["offer_id"]
     r = client.post(f"/api/riders/{rider_id}/offers/{offer_id}/accept", headers=auth_header(dt))

@@ -135,10 +135,10 @@ flowchart TD
     C -->|yes| D[No existing pending offer?]
     D -->|no| A
     D -->|yes| E[Find nearest online rider under capacity]
-    E --> F[Conditional capacity increment\ncurrent_load < capacity]
+    E --> F["Conditional capacity increment\ncurrent_load < capacity"]
     F --> G{slot claimed?}
     G -->|no| E[try next rider]
-    G -->|yes| H[INSERT pending offer expires_at=now()+30s]
+    G -->|yes| H["INSERT pending offer expires_at=now()+30s"]
     H --> I[COMMIT]
     I --> A
 
@@ -184,16 +184,16 @@ Secret per env: `WEBHOOK_SECRET` (`whsec_aiopen_r2_test` in dev/example), never 
 ```mermaid
 flowchart TD
     A[POST /payments/webhook raw body] --> B[Parse X-Signature t,v1]
-    B --> C{Replay: \|now-t\| > 300s?}
+    B --> C{Replay: now - t > 300s?}
     C -->|yes| D[401 reject]
-    C -->|no| E[HMAC-SHA256(secret, t.+raw body)]
+    C -->|no| E["HMAC-SHA256(secret, t.+raw body)"]
     E --> F{compare_digest == v1?}
     F -->|no| G[401 forged signature]
     F -->|yes| H[payment_events.provider_event_id unique?]
     H -->|already| I[200 already processed]
     H -->|new| J[INSERT payment_event]
     J --> K{type == payment.succeeded?}
-    K -->|yes| L[order.paid = True; enqueue dispatch if READY]
+    K -->|yes| L["order.paid = True; enqueue dispatch if READY"]
     K -->|no| M[commit only]
     L --> N[200 ok]
     M --> N

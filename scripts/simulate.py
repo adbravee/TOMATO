@@ -146,7 +146,7 @@ async def rider_work(client, rider: Actor, stop: asyncio.Event, delivered: list,
             await asyncio.sleep(0.5)
             consecutive_empty += 1
             continue
-        offers = r.json()
+        offers = r.json().get("offers", [])
         if not offers:
             consecutive_empty += 1
             await asyncio.sleep(0.5)

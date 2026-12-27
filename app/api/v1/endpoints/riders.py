@@ -12,7 +12,7 @@ from app.models.location import RiderLocation
 from app.models.offer import Offer
 from app.models.order import Order
 from app.models.rider import Rider
-from app.schemas.rider import LocationIn, OfferOut
+from app.schemas.rider import LocationIn
 from app.services.dispatch import accept_offer
 from app.services.tracking import manager, haversine_m
 
@@ -74,7 +74,7 @@ def ingest_location(
     return {"status": "ok"}
 
 
-@router.get("/riders/{rider_id}/offers", response_model=list[OfferOut])
+@router.get("/riders/{rider_id}/offers")
 def list_offers(rider_id: str, db: DbSession, user: CurrentUser):
     rider = db.get(Rider, rider_id)
     if not rider:
@@ -83,7 +83,7 @@ def list_offers(rider_id: str, db: DbSession, user: CurrentUser):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="not your rider profile")
 
     offers = db.exec(select(Offer).where(Offer.rider_id == rider_id, Offer.status == "pending")).all()
-    return [OfferOut(offer_id=o.id, order_id=o.order_id) for o in offers]
+    return {"offers": [{"offer_id": o.id, "order_id": o.order_id} for o in offers]}
 
 
 @router.post("/riders/{rider_id}/offers/{offer_id}/accept")
