@@ -20,8 +20,10 @@ config = context.config
 
 # Override .ini URL with env-driven DATABASE_URL
 settings = get_settings()
-config.set_main_option("sqlalchemy.url", settings.database_url)
-
+# configparser treats '%' as interpolation. Escape '%' -> '%%'
+# so alembic's ini parser does not break on URL-encoded passwords.
+# app/db/session.py uses settings.database_url directly and is unaffected.
+config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
