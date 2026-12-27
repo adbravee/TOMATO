@@ -6,7 +6,7 @@
 .env
 .env.local
 .env.*.local
-
+TEACHING.md
 # Python bytecode / caches
 __pycache__/
 *.py[cod]
